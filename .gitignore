@@ -1,0 +1,26 @@
+# Godot 4
+.godot/
+/android/
+*.import
+*.uid
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local notes, design board, and reference dumps
+GEMINI.md
+GAME_DESIGN_BIBLE.md
+design-board/
+refs/
+
+# Third-party addons, RTP/mock packs, unused drafts, and large audio binaries
+addons/
+assets/rmmv/
+assets/mocks/
+assets/free_cc0_packs/
+assets/editable/
+assets/audio/
+assets/portrait_alexey.png
+assets/windowskin.png
