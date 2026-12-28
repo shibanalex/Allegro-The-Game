@@ -14,17 +14,17 @@ shader = ExtResource("4_jqemp")
 shader_parameter/tilt_shift_amount = 0.0
 shader_parameter/focus_center_y = null
 shader_parameter/focus_half_band = null
-shader_parameter/bloom_strength = 0.08
-shader_parameter/bloom_threshold = 0.8
-shader_parameter/ca_strength = 0.0004
-shader_parameter/vignette_strength = 0.4
+shader_parameter/bloom_strength = 0.1
+shader_parameter/bloom_threshold = 0.78
+shader_parameter/ca_strength = 0.0003
+shader_parameter/vignette_strength = 0.38
 shader_parameter/grain_strength = 0.01
 shader_parameter/sepia_mix = 0.02
-shader_parameter/contrast_boost = 1.02
-shader_parameter/paper_texture_strength = 0.012
-shader_parameter/desaturate_amount = 0.16
-shader_parameter/melancholy_grade = 0.35
-shader_parameter/vhs_strength = 0.24
+shader_parameter/contrast_boost = 1.03
+shader_parameter/paper_texture_strength = 0.014
+shader_parameter/desaturate_amount = 0.12
+shader_parameter/melancholy_grade = 0.26
+shader_parameter/vhs_strength = 0.14
 
 [node name="TitleScreen" type="Control" unique_id=539462841]
 layout_mode = 3

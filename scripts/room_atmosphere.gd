@@ -29,12 +29,15 @@ const FURN_ATLAS_PATH := "res://assets/tilesets/house_furniture_atlas.png"
 @onready var simple_laptop_glow: PointLight2D = get_node_or_null("YSort/SimpleDesk/LaptopScreenGlow")
 @onready var hero_player: Node2D = get_node_or_null("YSort/Player") as Node2D
 @onready var fade_overlay: ColorRect = get_node_or_null("TransitionLayer/FadeOverlay")
+@onready var film_effect: ColorRect = get_node_or_null("AtmosphereLayer/FilmEffect")
 
 var _time: float = 0.0
 var desk_lamp_on: bool = true
 var _lamp_blend: float = 1.0
 var _switch_se: AudioStream = null
 var _base_ray_color: Color = Color(0.66, 0.78, 0.90, 0.115)
+var _base_vhs_strength: float = 0.10
+var _vhs_tween: Tween = null
 var _interaction_box: Control = null
 var _furn_atlas_tex: Texture2D = null
 
@@ -66,6 +69,10 @@ func _ready() -> void:
 		var c = (window_god_rays.material as ShaderMaterial).get_shader_parameter("ray_color")
 		if c is Color:
 			_base_ray_color = c
+	if film_effect != null and film_effect.material is ShaderMaterial:
+		var v = (film_effect.material as ShaderMaterial).get_shader_parameter("vhs_strength")
+		if v is float:
+			_base_vhs_strength = v
 
 	if morning_window_light != null and ResourceLoader.exists(FILLER_THEME_PATH):
 		var filler_stream := load(FILLER_THEME_PATH) as AudioStream
@@ -87,6 +94,23 @@ func _ready() -> void:
 func _on_interaction_closed() -> void:
 	if hero_player != null:
 		hero_player.set("can_move", true)
+
+
+func trigger_vhs_flash(duration: float = 1.4, peak: float = 0.82) -> void:
+	if film_effect == null or not (film_effect.material is ShaderMaterial):
+		return
+	var mat := film_effect.material as ShaderMaterial
+	if _vhs_tween != null and _vhs_tween.is_valid():
+		_vhs_tween.kill()
+	mat.set_shader_parameter("vhs_strength", peak)
+	_vhs_tween = create_tween()
+	_vhs_tween.tween_interval(maxf(0.15, duration * 0.45))
+	_vhs_tween.tween_method(
+		func(val: float) -> void: mat.set_shader_parameter("vhs_strength", val),
+		peak,
+		_base_vhs_strength,
+		maxf(0.2, duration * 0.55)
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _unhandled_input(event: InputEvent) -> void:

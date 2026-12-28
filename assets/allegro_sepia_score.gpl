@@ -1,23 +1,39 @@
 GIMP Palette
-Name: Allegro — Партитура и Сон (Sepia Horror)
-Columns: 4
-# Выцветшая бумага партитуры (свет и акценты)
-244 236 216	Бумага светлая (Highlight)
-225 212 186	Бумага старая (Base)
-198 180 151	Бумага тень (Midtone)
-158 139 112	Пергамент тёмный
-# Сепия, дерево, старые чернила
-117  96  74	Тёплая сепия
- 82  65  51	Тёмное дерево / гриф
- 54  42  36	Глубокие чернила (Контур)
- 26  21  20	Угольный мрак (Shadow)
-# Сон / пыль / уставший холод
-168 173 176	Пепел светлый
-108 116 125	Холодная пыль (Джинсы)
- 61  66  77	Сумеречный синий (Кофта)
- 33  35  46	Ночное окно
-# Тревожные акценты (только 5–10% кадра)
-176  54  54	Сухая кровь / алый акцент
-120  28  32	Тёмный кармин
-217 166  97	Тёплая лампа / воск
- 96 122  98	Болотный / болезненный
+Name: Allegro — Diary Slate & Dry Walnut (30)
+Columns: 6
+# Ink and deep void
+ 18  17  22	Ink Void
+ 28  26  33	Deep Charcoal
+# Cold winter slate-blue (matches intro & title)
+ 27  35  50	Midnight Slate
+ 41  52  71	Dark Steel
+ 60  75 102	Winter Slate
+ 83 100 127	Muted Slate
+107 126 156	Dusty Blue
+136 154 181	Frost Mid
+165 182 204	Pale Slate
+# Cool neutral / plaster / radiator
+ 47  50  56	Iron Dark
+ 76  80  87	Iron Mid
+115 119 125	Ash Grey
+158 162 166	Dust Light
+# Dry muted walnut / wood
+ 38  29  26	Walnut Deep
+ 56  43  37	Walnut Dark
+ 76  59  50	Walnut Mid
+ 97  76  64	Walnut Dry
+120  96  81	Walnut Light
+145 119 101	Wood Pale
+# Aged paper / pale skin / lamp ivory
+170 147 124	Parchment Dark
+194 174 150	Parchment Mid
+214 199 178	Paper Base
+228 218 200	Paper Highlight
+212 166  98	Lamp Amber
+# Rare carmine / dusty plum accents (<10%)
+ 61  26  30	Carmine Deep
+ 78  46  54	Dusty Plum Dark
+105  63  72	Dusty Plum Mid
+ 94  37  42	Carmine Dark
+128  52  56	Carmine Mid
+161  73  75	Crimson Muted

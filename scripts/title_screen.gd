@@ -3,8 +3,16 @@ extends Control
 const GAME_SCENE_PATH := "res://intro_cutscene.tscn"
 const FILLER_THEME_PATH := "res://assets/audio/Filler theme.wav"
 
+const COL_PANEL := Color(0.020, 0.024, 0.039, 0.78)
+const COL_HAIRLINE := Color(0.847, 0.886, 0.933, 0.72)
+const COL_SUBLINE := Color(0.647, 0.714, 0.800, 0.35)
+const COL_SELECT_BG := Color(0.647, 0.714, 0.800, 0.14)
+const COL_SELECT_ACCENT := Color(0.847, 0.886, 0.933, 0.92)
+const COL_TEXT_ACTIVE := Color(0.933, 0.949, 0.973, 1.0)
+const COL_TEXT_IDLE := Color(0.647, 0.714, 0.800, 0.82)
+const COL_SHADOW := Color(0.012, 0.016, 0.027, 0.94)
+
 var font: Font
-var tex_window: Texture2D
 var se_cursor: AudioStream
 var se_decision: AudioStream
 
@@ -12,7 +20,7 @@ var items: PackedStringArray = ["Начать игру", "Выход"]
 var selected_idx: int = 0
 var ui_time: float = 0.0
 var starting: bool = false
-var fade_alpha: float = 1.0  # Starts black, quickly reveals title
+var fade_alpha: float = 1.0
 var _preloaded_scene: PackedScene = null
 var _preloaded_theme: AudioStream = null
 
@@ -21,10 +29,12 @@ var _preloaded_theme: AudioStream = null
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	font = load("res://assets/rmmv/fonts/mplus-1m-regular.ttf")
-	tex_window = load("res://assets/rmmv/img/system/Window.png")
-	se_cursor = load("res://assets/rmmv/audio/se/Cursor1.ogg")
-	se_decision = load("res://assets/rmmv/audio/se/Decision1.ogg")
+	if ResourceLoader.exists("res://assets/rmmv/fonts/mplus-1m-regular.ttf"):
+		font = load("res://assets/rmmv/fonts/mplus-1m-regular.ttf")
+	if ResourceLoader.exists("res://assets/rmmv/audio/se/Cursor1.ogg"):
+		se_cursor = load("res://assets/rmmv/audio/se/Cursor1.ogg")
+	if ResourceLoader.exists("res://assets/rmmv/audio/se/Decision1.ogg"):
+		se_decision = load("res://assets/rmmv/audio/se/Decision1.ogg")
 
 	ResourceLoader.load_threaded_request(GAME_SCENE_PATH)
 	ResourceLoader.load_threaded_request(FILLER_THEME_PATH)
@@ -108,16 +118,16 @@ func _play_ui(stream: AudioStream) -> void:
 
 func _menu_box_rect() -> Rect2:
 	var sz := get_rect().size
-	var w := 264.0
-	var h := 112.0
-	return Rect2((sz.x - w) * 0.5, sz.y * 0.60, w, h)
+	var w := 256.0
+	var h := 104.0
+	return Rect2(roundf((sz.x - w) * 0.5), roundf(sz.y * 0.61), w, h)
 
 
 func _item_rect(i: int) -> Rect2:
 	var box := _menu_box_rect()
 	var row_h := 38.0
-	var top_pad := 18.0
-	return Rect2(box.position.x + 16.0, box.position.y + top_pad + float(i) * row_h, box.size.x - 32.0, row_h)
+	var top_pad := 14.0
+	return Rect2(box.position.x + 12.0, box.position.y + top_pad + float(i) * row_h, box.size.x - 24.0, row_h)
 
 
 func _item_at_pos(pos: Vector2) -> int:
@@ -129,90 +139,44 @@ func _item_at_pos(pos: Vector2) -> int:
 
 func _draw() -> void:
 	var sz := get_rect().size
+	var f := font if font != null else ThemeDB.fallback_font
 
-	if font != null:
-		var title := "Allegro"
-		var title_size := 64
-		var title_y := sz.y * 0.34
-		var shadow_col := Color(0.02, 0.024, 0.04, 0.92)
-		for off in [Vector2(-1.5, 1.5), Vector2(2.0, 2.0), Vector2(3.5, 4.5)]:
-			draw_string(font, Vector2(off.x, title_y + off.y), title, HORIZONTAL_ALIGNMENT_CENTER, sz.x, title_size, shadow_col)
-		draw_string(font, Vector2(0.0, title_y), title, HORIZONTAL_ALIGNMENT_CENTER, sz.x, title_size, Color(0.92, 0.94, 0.97, 1.0))
+	var title := "Allegro"
+	var title_size := 64
+	var title_y := roundf(sz.y * 0.34)
+	for off in [Vector2(-1.5, 1.5), Vector2(2.0, 2.0), Vector2(3.5, 4.5)]:
+		draw_string(f, Vector2(off.x, title_y + off.y), title, HORIZONTAL_ALIGNMENT_CENTER, sz.x, title_size, COL_SHADOW)
+	draw_string(f, Vector2(0.0, title_y), title, HORIZONTAL_ALIGNMENT_CENTER, sz.x, title_size, COL_TEXT_ACTIVE)
 
+	# Smoked diary menu panel framed by top/bottom hairlines (no RMMV windowskin)
 	var box := _menu_box_rect()
-	_draw_rmmv_window(box)
-	_draw_rmmv_cursor(_item_rect(selected_idx))
+	draw_rect(Rect2(box.position + Vector2(0.0, 6.0), box.size), Color(0.01, 0.014, 0.024, 0.55))
+	draw_rect(box, COL_PANEL)
+	draw_line(box.position, Vector2(box.end.x, box.position.y), COL_HAIRLINE, 1.0)
+	draw_line(Vector2(box.position.x, box.end.y), box.end, COL_SUBLINE, 1.0)
 
-	if font != null:
-		for i in range(items.size()):
-			var ir := _item_rect(i)
-			var text_col := Color(0.95, 0.96, 0.98, 1.0) if i == selected_idx else Color(0.68, 0.72, 0.78, 0.92)
-			var baseline_y := ir.position.y + ir.size.y * 0.68
-			draw_string(font, Vector2(ir.position.x + 1.5, baseline_y + 1.5), items[i], HORIZONTAL_ALIGNMENT_CENTER, ir.size.x, 22, Color(0.04, 0.05, 0.08, 0.9))
-			draw_string(font, Vector2(ir.position.x, baseline_y), items[i], HORIZONTAL_ALIGNMENT_CENTER, ir.size.x, 22, text_col)
+	var sel_r := _item_rect(selected_idx)
+	var pulse := 0.72 + 0.28 * sin(ui_time * 4.6)
+	draw_rect(sel_r, COL_SELECT_BG)
+	draw_rect(
+		Rect2(sel_r.position.x, sel_r.position.y + 6.0, 2.0, sel_r.size.y - 12.0),
+		Color(COL_SELECT_ACCENT.r, COL_SELECT_ACCENT.g, COL_SELECT_ACCENT.b, pulse)
+	)
+	draw_rect(
+		Rect2(sel_r.end.x - 2.0, sel_r.position.y + 6.0, 2.0, sel_r.size.y - 12.0),
+		Color(COL_SELECT_ACCENT.r, COL_SELECT_ACCENT.g, COL_SELECT_ACCENT.b, pulse)
+	)
 
-	# Black fade / loading transition
+	for i in range(items.size()):
+		var ir := _item_rect(i)
+		var text_col := COL_TEXT_ACTIVE if i == selected_idx else COL_TEXT_IDLE
+		var baseline_y := ir.position.y + ir.size.y * 0.68
+		draw_string(f, Vector2(ir.position.x + 1.5, baseline_y + 1.5), items[i], HORIZONTAL_ALIGNMENT_CENTER, ir.size.x, 22, COL_SHADOW)
+		draw_string(f, Vector2(ir.position.x, baseline_y), items[i], HORIZONTAL_ALIGNMENT_CENTER, ir.size.x, 22, text_col)
+
 	if fade_alpha > 0.01:
 		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.025, 0.025, 0.035, clampf(fade_alpha, 0.0, 1.0)))
-		if starting and fade_alpha > 0.85 and font != null:
+		if starting and fade_alpha > 0.85:
 			var status := ResourceLoader.load_threaded_get_status(GAME_SCENE_PATH)
 			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				draw_string(font, Vector2(0.0, sz.y - 42.0), "Загрузка...", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 18, Color(0.65, 0.70, 0.78, 0.8))
-
-
-func _draw_rmmv_window(rect: Rect2) -> void:
-	if tex_window == null:
-		return
-	var back_rect := rect.grow(-4.0)
-	if back_rect.size.x > 0 and back_rect.size.y > 0:
-		draw_texture_rect_region(tex_window, back_rect, Rect2(0, 0, 96, 96), Color(0.18, 0.22, 0.30, 0.88))
-		var bx0 := back_rect.position.x
-		var by0 := back_rect.position.y
-		var bx1 := back_rect.end.x
-		var by1 := back_rect.end.y
-		var ty := by0
-		while ty < by1:
-			var th := minf(96.0, by1 - ty)
-			var tx := bx0
-			while tx < bx1:
-				var tw := minf(96.0, bx1 - tx)
-				draw_texture_rect_region(tex_window, Rect2(tx, ty, tw, th), Rect2(0, 96, tw, th), Color(1, 1, 1, 0.28))
-				tx += 96.0
-			ty += 96.0
-
-	var c := minf(24.0, rect.size.y * 0.5)
-	var x := rect.position.x
-	var y := rect.position.y
-	var w := rect.size.x
-	var h := rect.size.y
-	draw_texture_rect_region(tex_window, Rect2(x, y, c, c), Rect2(96, 0, c, c))
-	draw_texture_rect_region(tex_window, Rect2(x + w - c, y, c, c), Rect2(96 + 96 - c, 0, c, c))
-	draw_texture_rect_region(tex_window, Rect2(x, y + h - c, c, c), Rect2(96, 96 - c, c, c))
-	draw_texture_rect_region(tex_window, Rect2(x + w - c, y + h - c, c, c), Rect2(96 + 96 - c, 96 - c, c, c))
-	if w > c * 2.0:
-		draw_texture_rect_region(tex_window, Rect2(x + c, y, w - c * 2.0, c), Rect2(96 + c, 0, 96 - c * 2.0, c))
-		draw_texture_rect_region(tex_window, Rect2(x + c, y + h - c, w - c * 2.0, c), Rect2(96 + c, 96 - c, 96 - c * 2.0, c))
-	if h > c * 2.0:
-		draw_texture_rect_region(tex_window, Rect2(x, y + c, c, h - c * 2.0), Rect2(96, c, c, 96 - c * 2.0))
-		draw_texture_rect_region(tex_window, Rect2(x + w - c, y + c, c, h - c * 2.0), Rect2(96 + 96 - c, c, c, 96 - c * 2.0))
-
-
-func _draw_rmmv_cursor(rect: Rect2) -> void:
-	if tex_window == null:
-		return
-	var alpha := 0.65 + 0.35 * sin(ui_time * 5.8)
-	var col := Color(1, 1, 1, alpha)
-	var c := 12.0
-	var x := rect.position.x
-	var y := rect.position.y
-	var w := rect.size.x
-	var h := rect.size.y
-	draw_texture_rect_region(tex_window, Rect2(x + c, y + c, maxf(0, w - c * 2), maxf(0, h - c * 2)), Rect2(96 + c, 96 + c, 48 - c * 2, 48 - c * 2), col)
-	draw_texture_rect_region(tex_window, Rect2(x, y, c, c), Rect2(96, 96, c, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x + w - c, y, c, c), Rect2(96 + 48 - c, 96, c, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x, y + h - c, c, c), Rect2(96, 96 + 48 - c, c, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x + w - c, y + h - c, c, c), Rect2(96 + 48 - c, 96 + 48 - c, c, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x + c, y, maxf(0, w - c * 2), c), Rect2(96 + c, 96, 48 - c * 2, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x + c, y + h - c, maxf(0, w - c * 2), c), Rect2(96 + c, 96 + 48 - c, 48 - c * 2, c), col)
-	draw_texture_rect_region(tex_window, Rect2(x, y + c, c, maxf(0, h - c * 2)), Rect2(96, 96 + c, c, 48 - c * 2), col)
-	draw_texture_rect_region(tex_window, Rect2(x + w - c, y + c, c, maxf(0, h - c * 2)), Rect2(96 + 48 - c, 96 + c, c, 48 - c * 2), col)
+				draw_string(f, Vector2(0.0, sz.y - 42.0), "Загрузка...", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 18, COL_TEXT_IDLE)
